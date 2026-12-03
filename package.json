@@ -1,6 +1,6 @@
 {
   "name": "grabfold",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A page-turn you can grab anywhere. Realistic page flip / flipbook effect: the page folds from the exact point you take hold of it, and the crease tilts with your hand. Flicks, hover peeks, page-block grabs, hard covers, right-to-left and calendar bindings, an optional WebGL curl, page-turn sounds, and adapters for React, Vue, Svelte and Web Components. Zero dependencies.",
   "keywords": [
     "page flip",
