@@ -226,6 +226,38 @@ test("a PDF is read and turned", async ({ page }) => {
   await expect(page.locator("#where")).toHaveText(/Page 2–3 of 18/);
 });
 
+test.describe("an even number of pages without covers ends on the last one", () => {
+  test("the PDF's last page can be reached", async ({ page }) => {
+    await page.goto("/examples/pdf/");
+    await page.waitForFunction(() => "book" in window, undefined, { timeout: 15_000 });
+    await page.locator(".grabfold").focus();
+    await page.keyboard.press("End");
+    await settled(page);
+    await expect(page.locator("#where")).toHaveText(/Page 18 of 18/);
+    // Alone, so the empty right-hand side is not there at all.
+    await expect(page.locator(".grabfold-page[data-side=right]")).toBeHidden();
+  });
+
+  test("a web component works it out from its children", async ({ page }) => {
+    await page.goto("/examples/element/");
+    const shown = await page.evaluate(async () => {
+      const book = document.createElement("grab-fold") as HTMLElement & { turnTo(p: number): Promise<boolean> };
+      book.setAttribute("layout", "spread");
+      for (const n of [1, 2, 3, 4]) {
+        const child = document.createElement("div");
+        child.textContent = `Page ${n}`;
+        book.append(child);
+      }
+      document.querySelector("main")!.append(book);
+      await book.turnTo(99);
+      return [...book.querySelectorAll(".grabfold-page")]
+        .filter((side) => getComputedStyle(side).display !== "none")
+        .map((side) => side.textContent?.trim());
+    });
+    expect(shown).toEqual(["Page 4"]);
+  });
+});
+
 test.describe("how it looks", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "pixels are compared in Chromium only");
 

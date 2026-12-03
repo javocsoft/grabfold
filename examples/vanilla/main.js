@@ -28,6 +28,8 @@ const book = new Grabfold(document.getElementById("book"), {
   pageRatio: 3 / 4,
   // Real covers: the book starts closed, and the covers turn as rigid boards.
   covers: "hard",
+  // Every sheet's back is a page too, so without covers the book ends on it.
+  lastBack: true,
   label: "A little book of colours",
   // Paint a page. Nothing is returned, so grabfold empties the element itself
   // before it is given another page.

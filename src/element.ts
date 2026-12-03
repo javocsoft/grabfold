@@ -17,7 +17,8 @@
  * book as it is needed — the very element, never a copy, so whatever it holds
  * keeps working. Covers are marked with `data-cover`: `front` and `back` for
  * the outside of hard covers, `front-inside` and `back-inside` for the inner
- * faces. An odd page out at the end leaves the last page blank.
+ * faces. An odd page out at the end leaves the last page blank; an even
+ * number of pages without covers ends on the last one, alone.
  *
  * Importing this file defines `<grab-fold>`. For another name, import
  * `GrabfoldElement` and define it yourself.
@@ -177,10 +178,14 @@ export class GrabfoldElement extends Base {
         : this.covers.size > 0
           ? "inside"
           : "none");
+    const sheets = number("sheets") ?? Math.ceil(this.pages.length / 2);
     return {
       ...this.extra,
-      sheets: number("sheets") ?? Math.ceil(this.pages.length / 2),
+      sheets,
       covers,
+      // Two pages to a sheet, so the last sheet has a back only if there is a
+      // page for it. `configure({ lastBack })` has the last word.
+      lastBack: this.extra.lastBack ?? this.pages.length >= sheets * 2,
       binding: string("binding") as Binding | undefined,
       layout: string("layout") as Layout | "auto" | undefined,
       spreadQuery: string("spread-query"),

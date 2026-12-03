@@ -126,6 +126,13 @@ export interface GrabfoldOptions {
   /** Which sheets are rigid, like the pages of a board book. None by default. */
   hard?: (sheet: number) => boolean;
   /**
+   * The last sheet's back is a page, so a spread without covers ends on it,
+   * alone and centred, the way it opened on the first sheet's front. For a
+   * book of `n` pages, two to a sheet: `lastBack: n % 2 === 0`. Off by
+   * default: the book ends on the last spread with a page on its right.
+   */
+  lastBack?: boolean;
+  /**
    * Where the book is bound. "left" (default); "right" for right-to-left
    * books; "top" for calendars and notepads, turned upwards.
    */
@@ -193,6 +200,7 @@ type Resolved = Required<Omit<GrabfoldOptions, Optional>> & Pick<GrabfoldOptions
 
 const DEFAULTS = {
   covers: "inside" as Covers,
+  lastBack: false,
   binding: "left" as Binding,
   layout: "auto" as const,
   spreadQuery: "(min-width: 640px)",
@@ -725,6 +733,7 @@ export class Grabfold {
       before.sheets !== this.options.sheets ||
       before.covers !== this.options.covers ||
       before.hard !== this.options.hard ||
+      before.lastBack !== this.options.lastBack ||
       before.layout !== this.options.layout ||
       before.binding !== this.options.binding;
     const resized =
@@ -770,6 +779,7 @@ export class Grabfold {
       sheets: Math.max(0, Math.trunc(this.options.sheets)),
       covers: this.options.covers,
       hard: this.options.hard,
+      lastBack: this.options.lastBack,
     };
   }
 

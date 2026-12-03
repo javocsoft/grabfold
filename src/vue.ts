@@ -37,6 +37,7 @@ type Options = Omit<GrabfoldOptions, "render" | "position" | "onTurn" | "onTurnS
 const PLAIN = [
   "sheets",
   "covers",
+  "lastBack",
   "binding",
   "layout",
   "spreadQuery",
@@ -65,6 +66,7 @@ export const GrabfoldBook = defineComponent({
     sheets: { type: Number, required: true },
     covers: String as PropType<Covers>,
     hard: Function as PropType<(sheet: number) => boolean>,
+    lastBack: { type: Boolean, default: undefined },
     binding: String as PropType<Binding>,
     layout: String as PropType<Layout | "auto">,
     spreadQuery: String,

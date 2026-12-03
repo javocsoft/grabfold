@@ -53,6 +53,8 @@ const where = document.getElementById("where");
 const book = new Grabfold(document.getElementById("book"), {
   sheets: Math.ceil(count / 2),
   covers: "none",
+  // An even number of pages ends on a back: the last page, alone.
+  lastBack: count % 2 === 0,
   pageRatio: first.width / first.height,
   label: "A field guide to colours (PDF)",
   foldRenderer: curl,
