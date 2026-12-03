@@ -59,6 +59,51 @@ test("without covers the book starts and ends on real pages", () => {
   assert.deepEqual(view(8, "spread", BARE), { left: back(8), right: front(9) });
 });
 
+test("without covers a spread can end on the last sheet's back, alone", () => {
+  // An even number of pages, two to a sheet: the last page is a back.
+  const even: Shape = { ...BARE, lastBack: true };
+  assert.equal(lastPosition("spread", even), 9);
+  assert.deepEqual(view(9, "spread", even), { left: back(9), right: null });
+  assert.ok(canTurn(8, "next", "spread", even));
+  assert.ok(!canTurn(9, "next", "spread", even));
+  assert.equal(clampPosition(99, "spread", even), 9);
+});
+
+test("turning onto the last back lays it down with nothing beside it", () => {
+  const even: Shape = { ...BARE, lastBack: true };
+  const plan = planFlight(8, 9, "spread", even);
+  assert.ok(plan);
+  assert.deepEqual(plan.resting, front(9));
+  assert.deepEqual(plan.turned, back(9));
+  assert.deepEqual(plan.under, { left: back(8), right: null });
+  // And back again: the last back lifts off the page before it, and comes
+  // down on the right as the front it is the other side of.
+  const returning = planFlight(9, 8, "spread", even);
+  assert.ok(returning);
+  assert.deepEqual(returning.resting, back(9));
+  assert.deepEqual(returning.turned, front(9));
+  assert.deepEqual(returning.under, { left: back(8), right: null });
+});
+
+test("a book of one sheet with a back turns once, front to back", () => {
+  const one: Shape = { sheets: 1, covers: "none", lastBack: true };
+  assert.equal(lastPosition("spread", one), 0);
+  assert.deepEqual(view(-1, "spread", one), { left: null, right: front(0) });
+  assert.deepEqual(view(0, "spread", one), { left: back(0), right: null });
+  const plan = planFlight(-1, 0, "spread", one);
+  assert.ok(plan);
+  assert.deepEqual(plan.under, { left: null, right: null });
+});
+
+test("the last back changes nothing a single page or a book with covers shows", () => {
+  // A single page shows fronts only: the last back would be an empty opening.
+  assert.equal(lastPosition("single", { ...BARE, lastBack: true }), 8);
+  assert.equal(lastPosition("spread", { ...BOOK, lastBack: true }), 9);
+  assert.equal(lastPosition("spread", { ...HARD, lastBack: true }), 10);
+  assert.equal(lastPosition("spread", { ...BARE, lastBack: false }), 8);
+  assert.equal(lastPosition("spread", { sheets: 0, covers: "none", lastBack: true }), -1);
+});
+
 test("a phone's cover opening reads as the spread's own opening", () => {
   // Turning a phone round on its cover must not lose the reader's place.
   assert.equal(clampPosition(-2, "spread", BOOK), -1);

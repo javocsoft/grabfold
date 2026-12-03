@@ -52,6 +52,8 @@ let options = read();
 const book = new Grabfold(document.getElementById("book"), {
   ...options,
   sheets: SHEETS,
+  // Every sheet's back is a page, so without covers the book ends on it.
+  lastBack: true,
   label: "A little book of colours",
   render(slot, page) {
     slot.innerHTML = pageHTML(page);
@@ -76,8 +78,12 @@ panel.addEventListener("input", () => {
 
 /* ------------------------------------------------------------------ code */
 
-const changed = () =>
-  Object.entries(options).filter(([key, value]) => DEFAULTS[key] !== value);
+const changed = () => [
+  ...Object.entries(options).filter(([key, value]) => DEFAULTS[key] !== value),
+  // Only a book without covers can end on its last back; the element works it
+  // out from its children, so a true flag adds nothing there.
+  ...(options.covers === "none" ? [["lastBack", true]] : []),
+];
 
 const value = (v) => (typeof v === "string" ? JSON.stringify(v) : String(v));
 const kebab = (key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);

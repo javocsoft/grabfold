@@ -16,7 +16,10 @@
  * The leaves are numbered by **sheet**, 0 to `sheets - 1`. Covers sit either
  * side of them, at -1 and at `sheets`, and there are three kinds:
  *
- * - `"none"`: no covers. The book starts on the first sheet's front.
+ * - `"none"`: no covers. The book starts on the first sheet's front, alone,
+ *   and a spread ends on the last spread with a page on its right — unless
+ *   the last sheet's back is a page too (`lastBack`), when it ends on that,
+ *   alone, the way it started.
  * - `"inside"`: only the covers' inner faces, glued down: the inside front
  *   cover is on the left before the first sheet is turned, the inside back
  *   cover on the right after the last.
@@ -50,6 +53,14 @@ export interface Shape {
   covers: Covers;
   /** Which sheets are rigid. Hard covers are rigid regardless. */
   hard?: (sheet: number) => boolean;
+  /**
+   * Whether the last sheet's back is a page. Only a spread without covers
+   * asks: with covers it is always on show, beside the back cover, and a
+   * single page shows fronts only. Off, a book without covers ends on the
+   * last spread with a page on its right, so a back left blank — a book with
+   * an odd number of pages — is never opened onto on its own.
+   */
+  lastBack?: boolean;
 }
 
 /** What the two sides of the book show. `left` is always null when single. */
@@ -77,7 +88,9 @@ export function lastPosition(layout: Layout, shape: Shape): number {
       ? shape.sheets // closed, showing the outside of the back cover
       : shape.covers === "inside"
         ? shape.sheets - 1 // the last sheet turned onto the inside back cover
-        : shape.sheets - 2; // the last spread with a real page on its right
+        : layout === "spread" && shape.lastBack
+          ? shape.sheets - 1 // the last sheet's back, alone, as the first front opened
+          : shape.sheets - 2; // the last spread with a real page on its right
   return Math.max(firstPosition(layout, shape), last);
 }
 

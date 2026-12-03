@@ -4,6 +4,24 @@ All notable changes to grabfold are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `lastBack`: the last sheet's back is a page, so a spread without covers
+  (`covers: "none"`) can end on it — alone and centred, the way the book
+  opened on the first sheet's front. Off by default, which keeps 0.1.0's
+  ending on the last spread with a page on its right. For a book of `n` pages,
+  two to a sheet, `lastBack: n % 2 === 0`. Also a prop in React and Vue.
+  ([#1](https://github.com/JavocSoft/grabfold/issues/1))
+
+### Fixed
+
+- Without covers, a book with an even number of pages could never show its
+  last page on a spread. `<grab-fold>` now works out `lastBack` from its
+  children, and the PDF, big-book and colour-book examples set it, so the last
+  PDF page, page 2000 and the last notes page can be reached.
+
 ## [0.1.0] — 2026-09-27
 
 First release, under the MIT licence.

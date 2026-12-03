@@ -162,7 +162,7 @@ No framework and no script of your own: the children are the pages, in reading o
 </grab-fold>
 ```
 
-`sheets` is worked out from the children; pages added later are picked up. Attributes: `covers`, `binding`, `layout`, `fit`, `page-ratio`, `position`, `duration`, `thickness`, `shadow`, `gutter`, `lift`, `label`, `spread-query`, and the switches `no-gestures`, `no-peek`, `no-flick`, `no-keyboard`, `no-grab-block`, `no-center`. The element has `next()`, `prev()`, `turnTo()`, `jumpTo()`, `position`, `book`, and `configure({ sound, hard, foldRenderer })` for what cannot be an attribute; its events are `turnstart`, `turn`, `change`, `layout` and `resize`, with the details in `event.detail`. Import `GrabfoldElement` and call `defineGrabfold("my-name")` to use another tag name.
+`sheets` is worked out from the children, two pages to a sheet, and so is whether the book ends on the last sheet's back; pages added later are picked up. Attributes: `covers`, `binding`, `layout`, `fit`, `page-ratio`, `position`, `duration`, `thickness`, `shadow`, `gutter`, `lift`, `label`, `spread-query`, and the switches `no-gestures`, `no-peek`, `no-flick`, `no-keyboard`, `no-grab-block`, `no-center`. The element has `next()`, `prev()`, `turnTo()`, `jumpTo()`, `position`, `book`, and `configure({ sound, hard, foldRenderer })` for what cannot be an attribute; its events are `turnstart`, `turn`, `change`, `layout` and `resize`, with the details in `event.detail`. Import `GrabfoldElement` and call `defineGrabfold("my-name")` to use another tag name.
 
 ## Sound
 
@@ -280,7 +280,7 @@ type PageRef =
 
 - **`"inside"`** (default) — the covers' inner faces, glued down: the inside front cover on the left before the first sheet is turned, the inside back cover on the right after the last.
 - **`"hard"`** — real covers: boards that turn **rigidly**, swinging round the spine instead of folding. The book starts **closed**, showing the outside of the front cover, and closes again at the back. Each cover has both faces, `outside` and `inside`.
-- **`"none"`** — no covers: the book starts on the first sheet's front.
+- **`"none"`** — no covers: the book starts on the first sheet's front. A spread ends on the last spread with a page on its right, unless the last sheet's back is a page too — say so with **`lastBack: true`**, and the book ends on it, alone and centred, the way it opened. For a book of `n` pages, two to a sheet, that is `lastBack: n % 2 === 0`. A single page shows fronts only, so it is unaffected.
 
 Any sheet can be rigid too, with `hard: (sheet) => boolean` — for a board book, `hard: () => true`. A rigid leaf always turns on its own: a jump across one is split into a turn on either side of it, so going from a closed book to page 10 opens the cover, then riffles the pages.
 
@@ -293,7 +293,7 @@ Where the book is open is its **position**: the index of the sheet whose back is
 | `-2` | *hard:* the closed book — outside front cover | the front cover (*hard:* outside, *inside:* inside) |
 | `-1` | inside front cover · front of sheet 0 | front of sheet 0 |
 | `n` | back of sheet `n` · front of sheet `n + 1` | front of sheet `n + 1` |
-| `sheets − 1` | back of the last sheet · inside back cover | inside back cover |
+| `sheets − 1` | back of the last sheet · inside back cover (*none*, with `lastBack`: alone) | inside back cover |
 | `sheets` | *hard:* the closed book — outside back cover | *hard:* outside back cover |
 
 Positions a book does not have are simply clamped: without hard covers a spread starts at `-1`, and on a phone with inside covers at `-2`. A spread reads a phone's `-2` as its own start, so rotating a phone never loses the reader's place.
@@ -308,6 +308,7 @@ Positions a book does not have are simply clamped: without hard covers a spread 
 | `render` | `(slot, page) => void \| (() => void)` | — | Paints a page. See below. **Required** (core only). |
 | `covers` | `"inside" \| "hard" \| "none"` | `"inside"` | What the book has at either end. See [Covers](#covers). |
 | `hard` | `(sheet) => boolean` | none | Which sheets are rigid. |
+| `lastBack` | `boolean` | `false` | The last sheet's back is a page: a spread without covers ends on it. See [Covers](#covers). |
 | `binding` | `"left" \| "right" \| "top"` | `"left"` | Where the book is bound. See [Bindings](#bindings). |
 | `layout` | `"auto" \| "spread" \| "single"` | `"auto"` | `"auto"` follows `spreadQuery`. |
 | `spreadQuery` | `string` | `"(min-width: 640px)"` | When to show a spread in `"auto"` layout. |
